@@ -1,0 +1,35 @@
+# Flutter / Dart / Build outputs
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+
+# IDE & OS
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.DS_Store
+Thumbs.db
+
+# Android signing & gradle caches
+android/.gradle/
+android/key.properties
+android/local.properties
+*.jks
+*.keystore
+*.p12
+
+# Windows ephemeral
+windows/flutter/ephemeral/
+
+# Secrets & local backups
+.env
+*.env
+*.bak*
+*secret*
+*token*.txt
