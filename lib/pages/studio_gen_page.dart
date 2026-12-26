@@ -24,6 +24,7 @@ import '../utils/nuclear_strip.dart';
 import '../utils/prompt_tools.dart';
 import '../widgets/before_after_slider.dart';
 import '../widgets/char_position_grid.dart';
+import '../widgets/nai_quota_banner.dart';
 import '../widgets/prompt_chip_editor.dart';
 import '../widgets/spotlight_tour.dart';
 import 'mask_editor_page.dart';
@@ -911,6 +912,7 @@ class _StudioGenPageState extends State<StudioGenPage> {
       );
 
       if (!mounted || _batchCancelled || epoch != _genEpoch) return;
+      NaiQuotaStore.refresh(force: true);
       setState(() {
         _pushSessionImage(res.bytes);
         _heroBeforeStream = null;
@@ -1344,6 +1346,8 @@ class _StudioGenPageState extends State<StudioGenPage> {
                         Expanded(
                           child: Column(
                             children: [
+                              const NaiQuotaBanner(studio: true),
+                              const SizedBox(height: 10),
                               if (_annShow) ...[
                                 _buildAnnouncementBanner(),
                                 const SizedBox(height: 10),
@@ -1378,6 +1382,8 @@ class _StudioGenPageState extends State<StudioGenPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      const NaiQuotaBanner(studio: true),
+                      const SizedBox(height: 8),
                       if (_annShow) ...[
                         _buildAnnouncementBanner(),
                         const SizedBox(height: 8),

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../nai_client.dart';
 import '../store.dart';
 import '../theme.dart';
+import '../widgets/nai_quota_banner.dart';
 
 /// NovelAI 账号与反代基址配置页
 ///
@@ -52,6 +53,7 @@ class _OwnNaiPageState extends State<OwnNaiPage> {
     await Store.setNaiToken(_tokenCtl.text.trim());
     await Store.setNaiImageBase(_imageBaseCtl.text.trim());
     await Store.setNaiAccountBase(_accountBaseCtl.text.trim());
+    NaiQuotaStore.refresh(force: true);
     _say('配置已保存到本机', ok: true);
   }
 
@@ -69,14 +71,19 @@ class _OwnNaiPageState extends State<OwnNaiPage> {
     final r = await NaiClient.checkToken(
       tk,
       accountBase: _accountBaseCtl.text.trim(),
+      imageBase: _imageBaseCtl.text.trim(),
     );
     if (!mounted) return;
     setState(() => _checking = false);
+    NaiQuotaStore.refresh(force: true);
     if (r['ok'] == true) {
       final anlas = r['anlas'];
+      final v5 = r['v5Percent'];
       final tier = (r['tier'] ?? '').toString();
       _say(
-        '连接成功${tier.isNotEmpty ? ' · 订阅 $tier' : ''}${anlas != null ? ' · 剩余 $anlas Anlas' : ''}',
+        '连接成功${tier.isNotEmpty ? ' · $tier' : ''}'
+        '${anlas != null ? ' · Anlas $anlas' : ''}'
+        '${v5 != null ? ' · V5免费额度 $v5%' : ''}',
         ok: true,
       );
     } else {

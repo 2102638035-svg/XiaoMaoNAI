@@ -16,6 +16,7 @@ import '../save.dart';
 import '../tagdict.dart';
 import '../tagdict_ui.dart';
 import '../utils/prompt_tools.dart';
+import '../widgets/nai_quota_banner.dart';
 import 'mask_editor_page.dart';
 import 'toolbox_page.dart';
 
@@ -1455,6 +1456,7 @@ class _GenPageState extends State<GenPage> with WidgetsBindingObserver {
         noise: _noise,
       );
       if (!mounted) return;
+      NaiQuotaStore.refresh(force: true);
       _onGenDone(saved.path);
     } catch (e) {
       if (!mounted) return;
@@ -1568,6 +1570,9 @@ class _GenPageState extends State<GenPage> with WidgetsBindingObserver {
       if (ownOn) ...[
         _ownApiBanner(),
         const SizedBox(height: 12),
+      ] else ...[
+        const NaiQuotaBanner(studio: false),
+        const SizedBox(height: 10),
       ],
       if (!ownOn && _annShow && _annText.isNotEmpty) ...[
         Container(

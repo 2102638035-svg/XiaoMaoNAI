@@ -71,60 +71,131 @@ class NaiClient {
     return '$model-inpainting';
   }
 
-  /// 校验 Token 并读取订阅信息（Anlas / 订阅等级）
+  /// 校验 Token 并读取完整账号信息（Anlas 余额 / V5 免费额度百分比 / 订阅等级）
+  /// 优先查询 imageBase/user/data（可拿到 V5 免费额度 usage.percent），失败时回退 accountBase/user/subscription。
   static Future<Map<String, dynamic>> checkToken(
     String token, {
     String accountBase = '',
+    String imageBase = '',
   }) async {
     final tk = token.trim();
     if (tk.isEmpty) {
       return {'ok': false, 'message': '请先填写 NovelAI Persistent Token'};
     }
-    final base = normalizeBase(accountBase, defaultAccountBase);
+
+    final imgBase = normalizeBase(imageBase, defaultImageBase);
+    final accBase = normalizeBase(accountBase, defaultAccountBase);
+
+    Map<String, dynamic>? sub;
+    Map<String, dynamic>? info;
+    int lastStatus = 0;
+
+    // 1. 优先请求 /user/data（包含 Anlas + V5 免费额度 usage.percent）
     try {
       final r = await http.get(
-        Uri.parse('$base/user/subscription'),
+        Uri.parse('$imgBase/user/data'),
         headers: {
           'Authorization': 'Bearer $tk',
           'Accept': 'application/json',
         },
       ).timeout(const Duration(seconds: 25));
+      lastStatus = r.statusCode;
       if (r.statusCode == 401) {
         return {'ok': false, 'message': 'Token 无效或已失效'};
       }
-      if (r.statusCode != 200) {
-        return {'ok': false, 'message': 'HTTP ${r.statusCode}'};
+      if (r.statusCode == 200) {
+        final j = jsonDecode(utf8.decode(r.bodyBytes));
+        if (j is Map && j['subscription'] is Map) {
+          sub = Map<String, dynamic>.from(j['subscription'] as Map);
+          if (j['information'] is Map) {
+            info = Map<String, dynamic>.from(j['information'] as Map);
+          }
+        }
       }
-      final j = jsonDecode(utf8.decode(r.bodyBytes));
-      if (j is! Map) return {'ok': false, 'message': '返回格式无法解析'};
+    } catch (_) {}
 
-      int? anlas;
-      final tsl = j['trainingStepsLeft'];
-      if (tsl is Map) {
-        final fixed = (tsl['fixedTrainingStepsLeft'] as num?)?.toInt() ?? 0;
-        final purchased = (tsl['purchasedTrainingSteps'] as num?)?.toInt() ?? 0;
-        anlas = fixed + purchased;
-      } else if (j['anlas'] is num) {
-        anlas = (j['anlas'] as num).toInt();
+    // 2. 兜底回退 /user/subscription
+    if (sub == null) {
+      try {
+        final r = await http.get(
+          Uri.parse('$accBase/user/subscription'),
+          headers: {
+            'Authorization': 'Bearer $tk',
+            'Accept': 'application/json',
+          },
+        ).timeout(const Duration(seconds: 25));
+        lastStatus = r.statusCode;
+        if (r.statusCode == 401) {
+          return {'ok': false, 'message': 'Token 无效或已失效'};
+        }
+        if (r.statusCode != 200) {
+          return {'ok': false, 'message': 'HTTP ${r.statusCode}'};
+        }
+        final j = jsonDecode(utf8.decode(r.bodyBytes));
+        if (j is! Map) return {'ok': false, 'message': '返回格式无法解析'};
+        sub = Map<String, dynamic>.from(j);
+      } catch (e) {
+        return {
+          'ok': false,
+          'message': lastStatus > 0 ? 'HTTP $lastStatus' : '连接 NovelAI 失败：$e',
+        };
       }
+    }
 
-      final tierNum = (j['tier'] as num?)?.toInt();
-      final tierName = switch (tierNum) {
-        0 => 'Paper (免费)',
-        1 => 'Tablet',
-        2 => 'Scroll',
-        3 => 'Opus',
-        _ => (j['tier'] ?? '').toString(),
-      };
+    int? anlas;
+    final tsl = sub['trainingStepsLeft'];
+    if (tsl is Map) {
+      final fixed = (tsl['fixedTrainingStepsLeft'] as num?)?.toInt() ?? 0;
+      final purchased = (tsl['purchasedTrainingSteps'] as num?)?.toInt() ?? 0;
+      anlas = fixed + purchased;
+    } else if (sub['anlas'] is num) {
+      anlas = (sub['anlas'] as num).toInt();
+    }
+
+    int? v5Percent;
+    int? v5RefillSec;
+    final usage = sub['usage'];
+    if (usage is Map) {
+      if (usage['percent'] is num) {
+        v5Percent = (usage['percent'] as num).toInt().clamp(0, 100);
+      }
+      if (usage['timeUntilNextPercent'] is num) {
+        v5RefillSec = (usage['timeUntilNextPercent'] as num).toInt();
+      }
+    }
+
+    final tierNum = (sub['tier'] as num?)?.toInt();
+    final tierName = switch (tierNum) {
+      0 => 'Paper',
+      1 => 'Tablet',
+      2 => 'Scroll',
+      3 => 'Opus',
+      _ => (sub['tier'] ?? '').toString(),
+    };
+
+    final active = sub['active'] != false;
+    final ban = (info?['banStatus'] ?? '').toString().trim();
+    if (ban.isNotEmpty &&
+        ban != 'not_banned' &&
+        ban.toLowerCase() != 'none') {
       return {
-        'ok': true,
-        'message': 'Token 可用',
+        'ok': false,
+        'message': '账号状态异常：$ban',
         'anlas': anlas,
         'tier': tierName,
+        'v5Percent': v5Percent,
       };
-    } catch (e) {
-      return {'ok': false, 'message': '连接 NovelAI 失败：$e'};
     }
+
+    return {
+      'ok': true,
+      'message': active ? 'Token 可用' : '订阅未激活',
+      'active': active,
+      'anlas': anlas,
+      'tier': tierName,
+      'v5Percent': v5Percent,
+      'v5RefillSec': v5RefillSec,
+    };
   }
 
   /// 全功能出图（文生图 / 多角色定位 / V4.5 & V5 精确参考 / 图生图 / 蒙版重绘）

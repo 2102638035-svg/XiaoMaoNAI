@@ -2,6 +2,7 @@
 .dart_tool/
 .packages
 build/
+release_out/
 .flutter-plugins
 .flutter-plugins-dependencies
 .pub-cache/
