@@ -111,7 +111,7 @@ class _OwnApiPageState extends State<OwnApiPage> {
       await Store.setOwnApiOn(_on);
       ownApiMode.value = _on;
       if (!mounted) return;
-      _say(_on ? '已保存，回到出图页就会用你的接口' : '已关闭自带接口，恢复使用站内出图');
+      _say(_on ? '已启用 OpenAI 兼容接口备用模式' : '已切回 NovelAI 原生直连模式');
     } catch (e) {
       _say('保存失败：$e', err: true);
     } finally {
@@ -122,7 +122,7 @@ class _OwnApiPageState extends State<OwnApiPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('自带接口出图')),
+      appBar: AppBar(title: const Text('OpenAI 兼容接口（可选）')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 40),
         children: [
@@ -143,15 +143,14 @@ class _OwnApiPageState extends State<OwnApiPage> {
                         color: Cat.roseDeep)),
                 const SizedBox(height: 6),
                 Text(
-                  '填一个 OpenAI 兼容的出图接口（比如各种中转站、自己搭的跑图站），'
-                  '打开开关后出图直接用这个接口，不经过我们的服务器。',
+                  'XiaoMaoNAI 默认直连 NovelAI 原生接口。'
+                  '如果你想偶尔切换为第三方 OpenAI 兼容出图接口（/v1/images/generations），可以在这里填写地址与 Key 并打开开关。',
                   style: TextStyle(fontSize: 12.5, color: Cat.ink, height: 1.75),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '⚠️ 开关打开时，站内的预设、画风、水印、额度、历史、图库全部停用，'
-                  '因为那些都要经过服务器。',
-                  style: TextStyle(fontSize: 12, color: Cat.danger, height: 1.7),
+                  '提示：开启后将切换为 OpenAI 兼容接口出图（NovelAI 专属的多角色站位、精确参考等参数不生效）；生成的图片仍会正常保存到本机图库与本地历史。',
+                  style: TextStyle(fontSize: 12, color: Cat.muted, height: 1.7),
                 ),
               ],
             ),
@@ -173,34 +172,30 @@ class _OwnApiPageState extends State<OwnApiPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text('用我自己的接口出图',
+                      Text('启用 OpenAI 兼容接口模式',
                           style:
                               TextStyle(fontSize: 14, color: Cat.ink)),
                       const SizedBox(height: 2),
                       Text(
-                          Store.guestMode
-                              ? '游客模式仅支持自带接口出图，登录账号后可关闭'
-                              : '打开后主页面不再走服务器',
+                          '关闭时默认使用 NovelAI 原生协议直连出图',
                           style: TextStyle(
                               fontSize: 11.5, color: Cat.muted)),
                     ],
                   ),
                 ),
                 Switch(
-                  value: Store.guestMode ? true : _on,
+                  value: _on,
                   activeThumbColor: Cat.roseDeep,
-                  onChanged: Store.guestMode
-                      ? null
-                      : (v) async {
-                          setState(() => _on = v);
-                          if (!v) {
-                            await Store.setOwnApiOn(false);
-                            ownApiMode.value = false;
-                            if (mounted) {
-                              _say('已关闭自带接口，恢复使用站内出图');
-                            }
-                          }
-                        },
+                  onChanged: (v) async {
+                    setState(() => _on = v);
+                    if (!v) {
+                      await Store.setOwnApiOn(false);
+                      ownApiMode.value = false;
+                      if (mounted) {
+                        _say('已切回 NovelAI 原生直连模式');
+                      }
+                    }
+                  },
                 ),
               ],
             ),

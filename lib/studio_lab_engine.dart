@@ -544,7 +544,7 @@ class StudioLabEngine {
           }
         };
       } else {
-        final txt = cfg.text.trim().isEmpty ? '小猫绘图 Studio' : cfg.text.trim();
+        final txt = cfg.text.trim().isEmpty ? 'XiaoMaoNAI Studio' : cfg.text.trim();
         final fs = math.max(14.0, minSide * 0.036 * scale);
         final fillTp = TextPainter(
           text: TextSpan(

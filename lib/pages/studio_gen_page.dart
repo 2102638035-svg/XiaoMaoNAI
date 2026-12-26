@@ -534,7 +534,7 @@ class _StudioGenPageState extends State<StudioGenPage> {
       context,
       steps: <TourStep>[
         const TourStep(
-          title: '欢迎来到小猫绘图站',
+          title: '欢迎使用 XiaoMaoNAI',
           body: '30 秒手把手带你走一遍核心操作，每步都会高亮真实按钮，学会就能直接出图！',
           icon: Icons.auto_awesome_rounded,
         ),
@@ -3172,7 +3172,7 @@ class _StudioGenPageState extends State<StudioGenPage> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('当前站内画风', style: TextStyle(fontSize: 12, color: Cat.muted)),
+            Text('当前画风', style: TextStyle(fontSize: 12, color: Cat.muted)),
             GestureDetector(
               onTap: () => upd(() => _sideTab = 'style'),
               child: const Text('逛画风墙 →',

@@ -89,7 +89,7 @@ Future<String?> _askSource(
             ),
             const SizedBox(height: 6),
             Text(
-              _isDesktop ? '支持本机文件与站内/本地缓存图库' : '手机上就有的图不用先传服务器',
+              _isDesktop ? '支持本机文件与本地图库' : '直接从手机相册或本地文件选取',
               style: TextStyle(fontSize: 11.5, color: Cat.muted),
             ),
             const SizedBox(height: 16),

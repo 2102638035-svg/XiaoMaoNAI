@@ -48,7 +48,7 @@ class _MetaPageState extends State<MetaPage> {
         _bytes = bytes;
         _view = v;
         if (v.isEmpty) {
-          _err = '这张图里没有可读的元数据。站内出图默认会抹掉参数，属于正常。';
+          _err = '这张图里没有可读的元数据（经过去隐私处理或社交平台压缩的图片不含生成参数）。';
         }
       });
     } catch (e) {
@@ -192,7 +192,7 @@ class _MetaPageState extends State<MetaPage> {
                   const SizedBox(width: 9),
                   Expanded(
                     child: Text(
-                      '图片在手机本地解析，不上传。站内出图默认会抹掉参数，'
+                      '图片在本地直接解析，不上传。若图片经过去隐私处理则不含参数，'
                       '所以从图库挑出来的图多半读不到东西。',
                       style:
                           TextStyle(fontSize: 12, color: Cat.ink, height: 1.65),

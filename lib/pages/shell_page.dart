@@ -264,7 +264,7 @@ class _ShellPageState extends State<ShellPage> {
                       const SizedBox(width: 10),
                       const Expanded(
                         child: Text(
-                          '小猫绘图 Studio',
+                          'XiaoMaoNAI Studio',
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,

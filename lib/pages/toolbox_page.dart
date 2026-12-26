@@ -538,7 +538,7 @@ class _ToolboxPageState extends State<ToolboxPage> {
           },
         );
         out = bytes;
-        tag = cost > 0 ? 'NAI 官方 · 扣 $cost 分' : 'NAI 官方 · 白名单免扣';
+        tag = 'NAI 官方直连超分';
       } else {
         final sp = AiUpscaleEngine.specOf(_upModel);
         out = await AiUpscaleEngine.upscale(
@@ -1977,7 +1977,7 @@ class _ToolboxPageState extends State<ToolboxPage> {
             ),
             const SizedBox(height: 5),
             Text(
-              '支持相册/本地文件与站内图库，全程离线零上传',
+              '支持相册/本地文件与本地图库，全程本地处理',
               style: TextStyle(fontSize: 12, color: Cat.muted),
             ),
           ],
@@ -2527,7 +2527,7 @@ class _ToolboxPageState extends State<ToolboxPage> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '直连 NovelAI 官方 V5 专用超分接口，不吃手机性能、快速出原生级高清大图。白名单免扣，若失败自动全额退还 0.25 积分。',
+                    '直连 NovelAI 官方超分接口，不吃本机算力、快速输出原生级高清大图（按官方账号规则消耗 Anlas）。',
                     style:
                         TextStyle(fontSize: 11.5, color: Cat.muted, height: 1.5),
                   ),
@@ -3329,7 +3329,7 @@ class _ToolboxPageState extends State<ToolboxPage> {
               ],
             ),
             const SizedBox(height: 6),
-            Text('本地 AI 三档免费离线运行；NAI 官方云端按张扣 0.25 积分（白名单免扣、失败退还）。',
+            Text('本地 AI 三档完全免费离线运行；NAI 官方超分直连官方接口（按官方规则消耗 Anlas）。',
                 style: TextStyle(fontSize: 10.5, color: Cat.muted)),
           ]),
           const SizedBox(height: 8),

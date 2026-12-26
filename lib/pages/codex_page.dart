@@ -22,6 +22,7 @@ class _CodexPageState extends State<CodexPage> {
 
   String _tab = 'codex'; // 'codex' | 'mine'
   String _mineTab = 'favs'; // 'favs' | 'snippets' | 'wildcards'
+  bool _showImages = true; // 是否加载原站 CDN（assets.quicktagcloud.com）参考图
 
   bool _loading = true;
   String _err = '';
@@ -305,8 +306,19 @@ class _CodexPageState extends State<CodexPage> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: const Text('离线灵感法典'),
+        title: const Text('灵感法典'),
         actions: [
+          if (_tab == 'codex')
+            IconButton(
+              tooltip: _showImages ? '隐藏参考图（纯离线省流量）' : '显示原站参考图',
+              icon: Icon(
+                _showImages
+                    ? Icons.image_outlined
+                    : Icons.hide_image_outlined,
+                size: 20,
+              ),
+              onPressed: () => setState(() => _showImages = !_showImages),
+            ),
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: SegmentedButton<String>(
@@ -497,6 +509,99 @@ class _CodexPageState extends State<CodexPage> {
     );
   }
 
+  void _openRefImage(String url, String title, String prompt) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => Dialog(
+        backgroundColor: Colors.black.withValues(alpha: 0.92),
+        insetPadding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 10, 6, 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      title.isNotEmpty ? title : '参考图预览',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close_rounded, color: Colors.white),
+                    onPressed: () => Navigator.pop(ctx),
+                  ),
+                ],
+              ),
+            ),
+            Flexible(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.sizeOf(ctx).height * 0.68,
+                  maxWidth: MediaQuery.sizeOf(ctx).width * 0.9,
+                ),
+                child: InteractiveViewer(
+                  minScale: 0.5,
+                  maxScale: 5.0,
+                  child: Image.network(
+                    url,
+                    fit: BoxFit.contain,
+                    loadingBuilder: (_, child, prog) => prog == null
+                        ? child
+                        : const SizedBox(
+                            height: 220,
+                            child: Center(
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          ),
+                    errorBuilder: (_, _, _) => const SizedBox(
+                      height: 180,
+                      child: Center(
+                        child: Text('参考图加载失败（请检查网络）',
+                            style: TextStyle(color: Colors.white70)),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (prompt.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        prompt,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            color: Colors.white70, fontSize: 11.5),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton.tonal(
+                      onPressed: () {
+                        _appendPositive(prompt);
+                        Navigator.pop(ctx);
+                      },
+                      child: const Text('加正面'),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildEntryCard(Map<String, dynamic> it) {
     final pathList = (it['path'] is List)
         ? (it['path'] as List)
@@ -515,7 +620,94 @@ class _CodexPageState extends State<CodexPage> {
     final catRaw = (it['cat'] ?? it['category'] ?? '').toString().trim();
     final cat =
         catRaw.isNotEmpty ? catRaw : (pathList.isNotEmpty ? pathList.first : '');
+    final thumbUrl = (it['thumbUrl'] ?? it['imgUrl'] ?? '').toString().trim();
+    final fullUrl = (it['imgUrl'] ?? it['thumbUrl'] ?? '').toString().trim();
     final fav = _isFav(it);
+
+    final contentCol = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                title.isNotEmpty ? title : prompt,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  color: Cat.ink,
+                ),
+              ),
+            ),
+            if (cat.isNotEmpty)
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: BoxDecoration(
+                  color: Cat.blushSoft,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(cat,
+                    style: TextStyle(fontSize: 10.5, color: Cat.roseDeep)),
+              ),
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              icon: Icon(
+                fav ? Icons.star_rounded : Icons.star_outline_rounded,
+                size: 19,
+                color: fav ? Colors.amber : Cat.muted,
+              ),
+              onPressed: () => _toggleFav(it),
+            ),
+          ],
+        ),
+        if (prompt.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          SelectableText(
+            prompt,
+            style: TextStyle(fontSize: 12.5, height: 1.45, color: Cat.muted),
+          ),
+        ],
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            FilledButton.tonalIcon(
+              onPressed: () => _appendPositive(prompt),
+              icon: const Icon(Icons.add_rounded, size: 15),
+              label: const Text('加正面', style: TextStyle(fontSize: 12)),
+              style: FilledButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+              ),
+            ),
+            if (neg.isNotEmpty)
+              OutlinedButton.icon(
+                onPressed: () => _appendNegative(neg),
+                icon: const Icon(Icons.remove_circle_outline, size: 15),
+                label: const Text('加负面', style: TextStyle(fontSize: 12)),
+                style: OutlinedButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                ),
+              ),
+            TextButton.icon(
+              onPressed: () {
+                Clipboard.setData(ClipboardData(text: prompt));
+                _snack('已复制提示词');
+              },
+              icon: const Icon(Icons.copy_rounded, size: 14),
+              label: const Text('复制', style: TextStyle(fontSize: 12)),
+              style: TextButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
 
     return Container(
       padding: const EdgeInsets.all(12),
@@ -524,90 +716,37 @@ class _CodexPageState extends State<CodexPage> {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: Cat.line),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title.isNotEmpty ? title : prompt,
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w600,
-                    color: Cat.ink,
+      child: (_showImages && thumbUrl.isNotEmpty)
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                GestureDetector(
+                  onTap: () => _openRefImage(fullUrl, title, prompt),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: Container(
+                      width: 82,
+                      height: 112,
+                      color: Cat.line.withValues(alpha: 0.3),
+                      child: Image.network(
+                        thumbUrl,
+                        width: 82,
+                        height: 112,
+                        fit: BoxFit.cover,
+                        cacheWidth: 220,
+                        errorBuilder: (_, _, _) => Center(
+                          child: Icon(Icons.broken_image_outlined,
+                              size: 22, color: Cat.muted),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-              if (cat.isNotEmpty)
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: Cat.blushSoft,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(cat,
-                      style: TextStyle(fontSize: 10.5, color: Cat.roseDeep)),
-                ),
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                icon: Icon(
-                  fav ? Icons.star_rounded : Icons.star_outline_rounded,
-                  size: 19,
-                  color: fav ? Colors.amber : Cat.muted,
-                ),
-                onPressed: () => _toggleFav(it),
-              ),
-            ],
-          ),
-          if (prompt.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            SelectableText(
-              prompt,
-              style: TextStyle(fontSize: 12.5, height: 1.45, color: Cat.muted),
-            ),
-          ],
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            children: [
-              FilledButton.tonalIcon(
-                onPressed: () => _appendPositive(prompt),
-                icon: const Icon(Icons.add_rounded, size: 15),
-                label: const Text('加正面', style: TextStyle(fontSize: 12)),
-                style: FilledButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                ),
-              ),
-              if (neg.isNotEmpty)
-                OutlinedButton.icon(
-                  onPressed: () => _appendNegative(neg),
-                  icon: const Icon(Icons.remove_circle_outline, size: 15),
-                  label: const Text('加负面', style: TextStyle(fontSize: 12)),
-                  style: OutlinedButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                  ),
-                ),
-              TextButton.icon(
-                onPressed: () {
-                  Clipboard.setData(ClipboardData(text: prompt));
-                  _snack('已复制提示词');
-                },
-                icon: const Icon(Icons.copy_rounded, size: 14),
-                label: const Text('复制', style: TextStyle(fontSize: 12)),
-                style: TextButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+                const SizedBox(width: 12),
+                Expanded(child: contentCol),
+              ],
+            )
+          : contentCol,
     );
   }
 

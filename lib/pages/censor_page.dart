@@ -100,7 +100,7 @@ class _CensorPageState extends State<CensorPage> {
               _choose(ctx, Icons.phone_android_rounded, '从手机相册选（可多选）',
                   '本机照片，不上传', 'local'),
               const SizedBox(height: 10),
-              _choose(ctx, Icons.cloud_outlined, '从站内图库选', '已经画好的图',
+              _choose(ctx, Icons.cloud_outlined, '从本地图库选', '已经画好的图',
                   'server'),
               const SizedBox(height: 8),
             ],
@@ -507,7 +507,7 @@ class _CensorPageState extends State<CensorPage> {
         } catch (_) {}
       }
       final baseDir = extDir ?? await getApplicationDocumentsDirectory();
-      final dir = Directory('${baseDir.path}${Platform.pathSeparator}小猫绘图打码');
+      final dir = Directory('${baseDir.path}${Platform.pathSeparator}XiaoMaoNAI打码');
       if (!await dir.exists()) await dir.create(recursive: true);
       final stamp = DateTime.now()
           .toIso8601String()
@@ -602,7 +602,7 @@ class _CensorPageState extends State<CensorPage> {
                     color: Cat.ink)),
             const SizedBox(height: 8),
             Text(
-              '加几张图进来，一张一张画选区，\n每张的框互不影响。\n手机相册和站内图库都能选，图片只在本地处理。',
+              '加几张图进来，一张一张画选区，\n每张的框互不影响。\n手机相册和本地图库都能选，图片全程在本地处理。',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 12.5, color: Cat.muted, height: 1.9),
             ),

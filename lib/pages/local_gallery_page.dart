@@ -358,7 +358,7 @@ class _LocalGalleryPageState extends State<LocalGalleryPage> {
       _sel = false;
       _picked.clear();
     });
-    _snack(fail == 0 ? '已存 $ok 张进相册「小猫绘图」' : '存好 $ok 张，$fail 张没成功');
+    _snack(fail == 0 ? '已存 $ok 张进相册「XiaoMaoNAI」' : '存好 $ok 张，$fail 张没成功');
   }
 
   Future<void> _deleteFiles(List<String> paths) async {
@@ -760,7 +760,7 @@ class _LocalGalleryPageState extends State<LocalGalleryPage> {
                   if (items.isEmpty) {
                     return _empty(
                       '本地图库还是空的',
-                      '用自己的接口生成图片后，会自动存到这里（完全独立于站内图库）',
+                      '生成的作品会自动保存在本机并在此按天归档展示',
                     );
                   }
                   final favCount =

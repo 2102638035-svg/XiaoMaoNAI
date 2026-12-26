@@ -30,7 +30,7 @@ class DesktopUtils {
     final initB64 = (initialDir != null && initialDir.isNotEmpty)
         ? base64Encode(utf8.encode(initialDir))
         : '';
-    final descB64 = base64Encode(utf8.encode('选择小猫绘图图片保存文件夹'));
+    final descB64 = base64Encode(utf8.encode('选择 XiaoMaoNAI 图片保存文件夹'));
     final script = '''
 Add-Type -AssemblyName System.Windows.Forms
 \$dlg = New-Object System.Windows.Forms.FolderBrowserDialog

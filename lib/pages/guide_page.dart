@@ -283,7 +283,7 @@ class _GuidePageState extends State<GuidePage> {
     _QaItem(
       question: '4. 图库里的作品会保存多久？怎么防止心爱的图丢失？',
       answer:
-          '云端图库会按天为你归档近期作品，但云端空间有保留周期，建议看到特别喜欢的成品第一时间点「标星收藏」并「保存到相册」。App 也会做本地缓存对齐，不会误报过期；想长期珍藏的作品，直接存进手机相册「小猫绘图」或电脑本地目录最稳妥。',
+          '本地图库会按天为你归档所有作品并持久化保存在本机设备中，支持收藏、搜索与批量导出；想长期珍藏的作品，直接存进手机相册「XiaoMaoNAI」或电脑自定义目录即可。',
       tip: '提示：保存原图 PNG 会自带参数信息，以后随时能把原图拖回画布复刻同款。',
     ),
     _QaItem(
@@ -1006,10 +1006,10 @@ class _GuidePageState extends State<GuidePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _sectionTitle(Icons.explore_outlined, '小猫绘图站能帮你做什么？'),
+              _sectionTitle(Icons.explore_outlined, 'XiaoMaoNAI 能帮你做什么？'),
               const SizedBox(height: 8),
               Text(
-                '小猫绘图站是一站式 AI 二次元与插画创作工具：无论你懂不懂英文，都能通过中文搜词、双语芯片、画风预设、多角色站位、参考图与局部重绘快速画出理想画面；出图后还能直接在本机完成 4× 超分放大、精准打码、去隐私防炸图和批量处理，手机与电脑端体验全面打通。',
+                'XiaoMaoNAI 是一站式 AI 二次元与插画创作工具：无论你懂不懂英文，都能通过中文搜词、双语芯片、画风预设、多角色站位、参考图与局部重绘快速画出理想画面；出图后还能直接在本机完成 4× 超分放大、精准打码、去隐私防炸图和批量处理，手机与电脑端体验全面打通。',
                 style: TextStyle(fontSize: 13.5, height: 1.65, color: Cat.ink),
               ),
               const SizedBox(height: 12),

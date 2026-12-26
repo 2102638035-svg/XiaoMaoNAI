@@ -994,7 +994,7 @@ class _GenPageState extends State<GenPage> with WidgetsBindingObserver {
                 label: Text(
                   _refs.length >= 3
                       ? '最多同时挂 3 张参考图'
-                      : '添加参考图（相册 / 站内图库）',
+                      : '添加参考图（相册 / 本地图库）',
                   style: const TextStyle(fontSize: 13),
                 ),
               ),
@@ -1505,7 +1505,7 @@ class _GenPageState extends State<GenPage> with WidgetsBindingObserver {
         border: Border.all(color: Cat.blush),
       ),
       child: Text(
-        '⚠️ 正在使用你自己的接口出图，站内功能已全部停用',
+        '当前使用 OpenAI 兼容接口备用模式（可在「我的 → OpenAI 兼容接口」切回 NovelAI 原生）',
         style: TextStyle(
           fontSize: 12.5,
           color: Cat.roseDeep,
@@ -1714,7 +1714,7 @@ class _GenPageState extends State<GenPage> with WidgetsBindingObserver {
             if (ownOn) ...[
               const SizedBox(height: 6),
               const CatLabel('预设'),
-              _ownApiDisabledBox('站点预设 / 我的预设', '自带接口模式不使用站内预设'),
+              _ownApiDisabledBox('站点预设 / 我的预设', 'OpenAI 兼容接口模式下不使用本地预设拼接'),
             ] else if (_sitePresets.isNotEmpty || _userPresets.isNotEmpty) ...[
               const SizedBox(height: 6),
               const CatLabel('预设'),
@@ -1882,7 +1882,7 @@ class _GenPageState extends State<GenPage> with WidgetsBindingObserver {
             ],
             if (ownOn) ...[
               const SizedBox(height: 14),
-              _ownApiDisabledBox('精确参考（角色 / 服装 / 画风）', '自带接口模式不支持站内精确参考'),
+              _ownApiDisabledBox('精确参考（角色 / 服装 / 画风）', 'OpenAI 兼容接口模式不支持 NovelAI 精确参考'),
             ] else
               ..._buildRefSection(),
             const SizedBox(height: 14),
@@ -1964,7 +1964,7 @@ class _GenPageState extends State<GenPage> with WidgetsBindingObserver {
                   ),
                   const SizedBox(height: 14),
                   if (ownOn)
-                    _ownApiDisabledBox('水印位置 / 水印样式', '自带接口模式不打站内水印')
+                    _ownApiDisabledBox('水印位置 / 水印样式', 'OpenAI 兼容接口模式不附加水印')
                   else
                     Row(
                       children: [
@@ -2034,7 +2034,7 @@ class _GenPageState extends State<GenPage> with WidgetsBindingObserver {
             ),
             const SizedBox(height: 10),
             if (ownOn) ...[
-              _ownApiDisabledBox('角色位置', '自带接口模式不支持站内角色站位'),
+              _ownApiDisabledBox('角色位置', 'OpenAI 兼容接口模式不支持 NovelAI 多角色站位'),
               const SizedBox(height: 10),
             ] else
               ..._buildCharSection(),
@@ -2150,7 +2150,7 @@ class _GenPageState extends State<GenPage> with WidgetsBindingObserver {
                   Expanded(
                     child: Text(
                       Store.saveDir.isEmpty
-                          ? '保存目录：图片\\小猫绘图（默认）'
+                          ? '保存目录：图片\\XiaoMaoNAI（默认）'
                           : '保存目录：${Store.saveDir}',
                       style: TextStyle(fontSize: 12, color: Cat.muted),
                       overflow: TextOverflow.ellipsis,
@@ -2345,7 +2345,7 @@ class _GenPageState extends State<GenPage> with WidgetsBindingObserver {
                       onPressed: _pickInitImage,
                       icon: const Icon(Icons.add_photo_alternate_outlined,
                           size: 18),
-                      label: const Text('选择底图（本地文件 / 站内图库）'),
+                      label: const Text('选择底图（本地文件 / 本地图库）'),
                     )
                   else ...[
                     Row(

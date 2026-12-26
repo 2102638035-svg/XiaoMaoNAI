@@ -15,12 +15,12 @@ class SaveResult {
 
 /// 导出与保存来源分类：桌面端按「分类/YYYY-MM-DD/(可选批次子目录)」建文件夹，手机端按独立相册归档
 enum SaveCategory {
-  gen('出图保存', '小猫绘图-出图'),
-  gallery('图库下载', '小猫绘图-图库'),
-  toolbox('图片处理', '小猫绘图-图片处理'),
-  batch('批量处理', '小猫绘图-批量处理'),
-  batchZip('批量导出ZIP', '小猫绘图-批量处理'),
-  prompts('提示词导出', '小猫绘图-批量处理');
+  gen('出图保存', 'XiaoMaoNAI-出图'),
+  gallery('图库下载', 'XiaoMaoNAI-图库'),
+  toolbox('图片处理', 'XiaoMaoNAI-图片处理'),
+  batch('批量处理', 'XiaoMaoNAI-批量处理'),
+  batchZip('批量导出ZIP', 'XiaoMaoNAI-批量处理'),
+  prompts('提示词导出', 'XiaoMaoNAI-批量处理');
 
   final String folderName;
   final String albumName;
@@ -49,7 +49,7 @@ Future<Directory> desktopCategoryDayDir(
   final root = _isDesktop
       ? await desktopSaveDir()
       : Directory(
-          '${(await getApplicationDocumentsDirectory()).path}${Platform.pathSeparator}小猫绘图',
+          '${(await getApplicationDocumentsDirectory()).path}${Platform.pathSeparator}XiaoMaoNAI',
         );
   final sep = Platform.pathSeparator;
   final dateStr = _todayDateStr();
@@ -80,13 +80,13 @@ Future<Directory> desktopSaveDir() async {
   if (Platform.isWindows) {
     final profile = Platform.environment['USERPROFILE'];
     if (profile != null && profile.isNotEmpty) {
-      final pic = Directory('$profile\\Pictures\\小猫绘图');
+      final pic = Directory('$profile\\Pictures\\XiaoMaoNAI');
       if (!await pic.exists()) await pic.create(recursive: true);
       return pic;
     }
   }
   final docs = await getApplicationDocumentsDirectory();
-  final dir = Directory('${docs.path}${Platform.pathSeparator}小猫绘图');
+  final dir = Directory('${docs.path}${Platform.pathSeparator}XiaoMaoNAI');
   if (!await dir.exists()) await dir.create(recursive: true);
   return dir;
 }
@@ -158,7 +158,7 @@ Future<File> _nextCategorizedDesktopFile(
 /// 跨平台保存图片字节：
 /// - 默认强制走六重核弹去数据（Fail-Closed：验尸不通过直接拦截，绝不回退写原图）
 /// - 桌面端按「来源分类/YYYY-MM-DD/(批次子目录)/YYYY-MM-DD_001.ext」整齐归档
-/// - 移动端按来源分相册（「小猫绘图-出图 / 图库 / 图片处理 / 批量处理」）
+/// - 移动端按来源分相册（「XiaoMaoNAI-出图 / 图库 / 图片处理 / 批量处理」）
 Future<SaveResult> saveBytesToGallery(
   Uint8List bytes, {
   String prefix = 'xiaomao',
