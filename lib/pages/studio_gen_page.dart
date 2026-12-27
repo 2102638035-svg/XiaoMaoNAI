@@ -104,10 +104,6 @@ class _StudioGenPageState extends State<StudioGenPage> {
   String _preset = '';
   String _presetMode = 'prepend';
   int _userPreset = 0;
-  String _wm = 'br';
-  String _wmStyle = 'seal';
-  bool _wmKeepMeta = false;
-  bool _stream = false;
 
   // 站内公告
   String _annId = '';
@@ -186,18 +182,6 @@ class _StudioGenPageState extends State<StudioGenPage> {
     ('轻竖图', 512, 768, 13, 19),
   ];
 
-  static const _wmPositions = <(String, String)>[
-    ('br', '水印：右下'),
-    ('bl', '水印：左下'),
-    ('tr', '水印：右上'),
-    ('tl', '水印：左上'),
-    ('tc', '水印：中上'),
-    ('bc', '水印：中下'),
-    ('ml', '水印：左中'),
-    ('mr', '水印：右中'),
-    ('no', '关闭自带水印'),
-  ];
-
   @override
   void initState() {
     super.initState();
@@ -242,7 +226,7 @@ class _StudioGenPageState extends State<StudioGenPage> {
 
   void _onOwnApiModeChanged() {
     if (!mounted) return;
-    if ((ownApiMode.value || Store.guestMode) && _batchCount > 1) {
+    if (ownApiMode.value && _batchCount > 1) {
       setState(() => _batchCount = 1);
     } else {
       setState(() {});
@@ -283,14 +267,9 @@ class _StudioGenPageState extends State<StudioGenPage> {
     _scale = Store.scale;
     _sampler = Store.sampler;
     _noise = Store.noise;
-    _wm = Store.wmPos == 'off' ? 'no' : Store.wmPos;
-    _wmStyle = const ['seal', 'text', 'none', 'mine'].contains(Store.wmStyle)
-        ? Store.wmStyle
-        : 'seal';
     _preset = Store.preset;
     _presetMode = Store.presetMode;
     _userPreset = Store.userPresetId;
-    _stream = Store.useStream;
     _promptLines = Store.promptLines.clamp(2, 12);
     _negLines = Store.negLines.clamp(1, 10);
     _canvasHeight = Store.canvasHeight;
@@ -597,7 +576,7 @@ class _StudioGenPageState extends State<StudioGenPage> {
           targetKey: _tourParamsBarKey,
           title: '第五步：挑选画风、尺寸与多角色站位',
           body:
-              '在这里选 29 套画风预设、切换竖/横/方尺寸、上传精准参考图或图生图，还能在多角色面板用 5×5 棋盘安排双人站位和 source#/target# 互动！',
+              '在这里选本地预设、切换竖/横/方尺寸、上传精准参考图或图生图，还能在多角色面板用 5×5 棋盘安排双人站位和 source#/target# 互动！',
           icon: Icons.tune_rounded,
         ),
         TourStep(
@@ -691,7 +670,7 @@ class _StudioGenPageState extends State<StudioGenPage> {
     _pollTimer?.cancel();
     _pollTimer = null;
 
-    if (ownApiMode.value || Store.guestMode) {
+    if (ownApiMode.value) {
       if (_batchCount > 1) {
         setState(() => _batchCount = 1);
         _snack('自带接口模式仅支持单张出图');
@@ -2896,7 +2875,7 @@ class _StudioGenPageState extends State<StudioGenPage> {
 
           // 连抽倍数（×1 / ×2 / ×4）+ 醒目通栏生成主按钮
           Builder(builder: (_) {
-            final ownOrGuest = ownApiMode.value || Store.guestMode;
+            final ownOrGuest = ownApiMode.value;
             final effectiveBatch = ownOrGuest ? 1 : _batchCount;
             return Row(
               children: [
@@ -3026,8 +3005,6 @@ class _StudioGenPageState extends State<StudioGenPage> {
                         '参数画幅', 'params', () => upd(() => _sideTab = 'params')),
                     _sideTabBtn(
                         '参考·图生图', 'ref', () => upd(() => _sideTab = 'ref')),
-                    _sideTabBtn(
-                        '画风墙', 'style', () => upd(() => _sideTab = 'style')),
                     if (inSheet)
                       IconButton(
                         onPressed: () => Navigator.pop(ctx),
@@ -3168,66 +3145,16 @@ class _StudioGenPageState extends State<StudioGenPage> {
       ),
       const SizedBox(height: 14),
 
-      _subCard([
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('当前画风', style: TextStyle(fontSize: 12, color: Cat.muted)),
-            GestureDetector(
-              onTap: () => upd(() => _sideTab = 'style'),
-              child: const Text('逛画风墙 →',
-                  style: TextStyle(
-                      fontSize: 11.5,
-                      color: Colors.white,
-                      decoration: TextDecoration.underline)),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        _glassDrop<String>(
-          value: _styles.any((e) => e['name'] == _preset) ? _preset : '',
-          items: [
-            const DropdownMenuItem(value: '', child: Text('不使用画风预设')),
-            ..._styles.map((s) {
-              final n = (s['name'] ?? '').toString();
-              return DropdownMenuItem(value: n, child: Text(n));
-            }),
-          ],
-          onChanged: (v) {
-            upd(() => _preset = v ?? '');
-            Store.setPreset(_preset);
-          },
-        ),
-        if (_preset.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: _miniSeg('画风前置', _presetMode == 'prepend', () {
-                  upd(() => _presetMode = 'prepend');
-                  Store.setPresetMode('prepend');
-                }),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: _miniSeg('画风后置', _presetMode == 'append', () {
-                  upd(() => _presetMode = 'append');
-                  Store.setPresetMode('append');
-                }),
-              ),
-            ],
-          ),
-        ],
-        if (_userPresets.isNotEmpty) ...[
-          const SizedBox(height: 10),
-          Text('个人私有预设', style: TextStyle(fontSize: 12, color: Cat.muted)),
+      if (_userPresets.isNotEmpty) ...[
+        _subCard([
+          Text('本地预设', style: TextStyle(fontSize: 12, color: Cat.muted)),
           const SizedBox(height: 6),
           _glassDrop<int>(
             value: _userPresets.any((u) => u['id'] == _userPreset)
                 ? _userPreset
                 : 0,
             items: [
-              const DropdownMenuItem(value: 0, child: Text('不使用个人预设')),
+              const DropdownMenuItem(value: 0, child: Text('不使用本地预设')),
               ..._userPresets.map((u) => DropdownMenuItem(
                     value: (u['id'] as num).toInt(),
                     child: Text((u['name'] ?? '').toString()),
@@ -3238,9 +3165,29 @@ class _StudioGenPageState extends State<StudioGenPage> {
               Store.setUserPresetId(_userPreset);
             },
           ),
-        ],
-      ]),
-      const SizedBox(height: 12),
+          if (_userPreset > 0) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: _miniSeg('预设前置', _presetMode == 'prepend', () {
+                    upd(() => _presetMode = 'prepend');
+                    Store.setPresetMode('prepend');
+                  }),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: _miniSeg('预设后置', _presetMode == 'append', () {
+                    upd(() => _presetMode = 'append');
+                    Store.setPresetMode('append');
+                  }),
+                ),
+              ],
+            ),
+          ],
+        ]),
+        const SizedBox(height: 12),
+      ],
 
       _slider(
         _maxSteps < 40 ? '采样步数（上限 $_maxSteps）' : '采样步数',
@@ -3311,59 +3258,10 @@ class _StudioGenPageState extends State<StudioGenPage> {
       const SizedBox(height: 12),
 
       _subCard([
-        Text('水印、元数据与流式预览', style: TextStyle(fontSize: 12, color: Cat.muted)),
-        const SizedBox(height: 6),
-        Row(
-          children: [
-            Expanded(
-              child: _glassDrop<String>(
-                value: _wmPositions.any((e) => e.$1 == _wm) ? _wm : 'br',
-                items: _wmPositions
-                    .map((e) => DropdownMenuItem(value: e.$1, child: Text(e.$2)))
-                    .toList(),
-                onChanged: (v) {
-                  if (v == null) return;
-                  upd(() => _wm = v);
-                  Store.setWmPos(v);
-                },
-              ),
-            ),
-            const SizedBox(width: 6),
-            Expanded(
-              child: _glassDrop<String>(
-                value: const ['seal', 'text', 'none', 'mine'].contains(_wmStyle)
-                    ? _wmStyle
-                    : 'seal',
-                items: const [
-                  DropdownMenuItem(value: 'seal', child: Text('朱砂方印')),
-                  DropdownMenuItem(value: 'text', child: Text('简约文字')),
-                  DropdownMenuItem(value: 'none', child: Text('不打水印')),
-                  DropdownMenuItem(value: 'mine', child: Text('我的水印')),
-                ],
-                onChanged: (v) {
-                  if (v == null) return;
-                  upd(() => _wmStyle = v);
-                  Store.setWmStyle(v);
-                },
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        _glassToggle('实时流式预览', _stream, (v) {
-          upd(() => _stream = v);
-          Store.setUseStream(v);
-        }),
-        const SizedBox(height: 6),
-        Opacity(
-          opacity: _preset.isNotEmpty ? 0.45 : 1,
-          child: _glassToggle(
-            _preset.isNotEmpty ? '保留元数据（画风强制剥离）' : '保留图片出图元数据',
-            _preset.isEmpty && _wmKeepMeta,
-            (v) {
-              if (_preset.isEmpty) upd(() => _wmKeepMeta = v);
-            },
-          ),
+        Text(
+          '出图默认保留 NovelAI 原生 PNG 元数据（方便读图回填）。'
+          '如需加水印、去隐私元数据、AI 超分或打码，可在成图下方直接发往「Studio Lab 后期工作台」。',
+          style: TextStyle(fontSize: 11.5, color: Cat.muted, height: 1.5),
         ),
       ]),
     ];

@@ -2518,7 +2518,7 @@ class _ToolboxPageState extends State<ToolboxPage> {
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
                               color: Cat.ink)),
-                      const Text('0.25 积分 / 次',
+                      const Text('直连官方',
                           style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w700,

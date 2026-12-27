@@ -305,7 +305,7 @@ Future<List<PickedImage>> _fromGallery(
   }
   if (failed > 0 && context.mounted) {
     final msg = out.isEmpty
-        ? '所选图库图片读取失败（服务器可能已过期且本地无缓存）'
+        ? '所选图库图片读取失败（本地文件可能已被移动或删除）'
         : '有 $failed 张图库图片读取失败，已自动跳过';
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()

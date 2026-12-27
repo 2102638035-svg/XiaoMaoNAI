@@ -70,17 +70,6 @@ class _GenPageState extends State<GenPage> with WidgetsBindingObserver {
   int _negLines = 2;
   bool _secParams = false;
 
-  static const _wmPositions = <List<String>>[
-    ['tl', '左上'],
-    ['tc', '中上'],
-    ['tr', '右上'],
-    ['ml', '左中'],
-    ['mr', '右中'],
-    ['bl', '左下'],
-    ['bc', '中下'],
-    ['br', '右下'],
-  ];
-
   bool _busy = false;
   String _status = '';
   String? _previewUrl;
@@ -980,8 +969,8 @@ class _GenPageState extends State<GenPage> with WidgetsBindingObserver {
           children: [
             Text(
               _isV5Model
-                  ? '可上传角色、服装或画风参考图自由组合（最多 3 张）。每加 1 张普通 +0.25 点 / 月卡特惠 +0.15 点。画风不够明显可把强度拉到 1.0 以上（最高 5.0）。'
-                  : '上传参考图引导角色或画风（最多 3 张；服装参考需切换至 V5 模型）。每加 1 张普通 +0.25 点 / 月卡特惠 +0.15 点。',
+                  ? '可上传角色、服装或画风参考图自由组合（最多 3 张，按 NovelAI 官方规则消耗 Anlas）。画风不够明显可把强度拉到 1.0 以上（最高 5.0）。'
+                  : '上传参考图引导角色或画风（最多 3 张；服装参考需切换至 V5 模型，按 NovelAI 官方规则消耗 Anlas）。',
               style: TextStyle(fontSize: 11.5, color: Cat.muted, height: 1.55),
             ),
             const SizedBox(height: 10),
@@ -1557,12 +1546,6 @@ class _GenPageState extends State<GenPage> with WidgetsBindingObserver {
     final safeNoise = _noises.contains(_noise)
         ? _noise
         : (_noises.isNotEmpty ? _noises.first : '');
-    final safeWmPos =
-        _wmPositions.any((p) => p[0] == _wmPos) ? _wmPos : 'br';
-    final safeWmStyle =
-        const ['seal', 'text', 'none', 'mine'].contains(_wmStyle)
-            ? _wmStyle
-            : 'seal';
 
     final isWide = MediaQuery.sizeOf(context).width >= 960;
 
@@ -1714,7 +1697,7 @@ class _GenPageState extends State<GenPage> with WidgetsBindingObserver {
             if (ownOn) ...[
               const SizedBox(height: 6),
               const CatLabel('预设'),
-              _ownApiDisabledBox('站点预设 / 我的预设', 'OpenAI 兼容接口模式下不使用本地预设拼接'),
+              _ownApiDisabledBox('本地预设', 'OpenAI 兼容接口模式下不使用本地预设拼接'),
             ] else if (_sitePresets.isNotEmpty || _userPresets.isNotEmpty) ...[
               const SizedBox(height: 6),
               const CatLabel('预设'),
@@ -1962,73 +1945,7 @@ class _GenPageState extends State<GenPage> with WidgetsBindingObserver {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 14),
-                  if (ownOn)
-                    _ownApiDisabledBox('水印位置 / 水印样式', 'OpenAI 兼容接口模式不附加水印')
-                  else
-                    Row(
-                      children: [
-                        Expanded(
-                          child: DropdownButtonFormField<String>(
-                            key: ValueKey<String>('wmpos_$safeWmPos'),
-                            initialValue: safeWmPos,
-                            isExpanded: true,
-                            decoration: const InputDecoration(
-                              labelText: '水印位置',
-                              contentPadding: EdgeInsets.symmetric(
-                                  horizontal: 14, vertical: 6),
-                            ),
-                            items: _wmPositions
-                                .map((p) => DropdownMenuItem(
-                                      value: p[0],
-                                      child: Text(p[1],
-                                          style:
-                                              const TextStyle(fontSize: 13.5)),
-                                    ))
-                                .toList(),
-                            onChanged: (v) {
-                              setState(() => _wmPos = v ?? _wmPos);
-                              _persistPrefs();
-                            },
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: DropdownButtonFormField<String>(
-                            key: ValueKey<String>('wmstyle_$safeWmStyle'),
-                            initialValue: safeWmStyle,
-                            isExpanded: true,
-                            decoration: const InputDecoration(
-                              labelText: '水印样式',
-                              contentPadding: EdgeInsets.symmetric(
-                                  horizontal: 14, vertical: 6),
-                            ),
-                            items: const [
-                              DropdownMenuItem(
-                                  value: 'seal',
-                                  child: Text('印章',
-                                      style: TextStyle(fontSize: 13.5))),
-                              DropdownMenuItem(
-                                  value: 'text',
-                                  child: Text('文字',
-                                      style: TextStyle(fontSize: 13.5))),
-                              DropdownMenuItem(
-                                  value: 'none',
-                                  child: Text('不打水印',
-                                      style: TextStyle(fontSize: 13.5))),
-                              DropdownMenuItem(
-                                  value: 'mine',
-                                  child: Text('我的水印',
-                                      style: TextStyle(fontSize: 13.5))),
-                            ],
-                            onChanged: (v) {
-                              setState(() => _wmStyle = v ?? _wmStyle);
-                              _persistPrefs();
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
+                  const SizedBox(height: 8),
                 ],
               ),
             ),
